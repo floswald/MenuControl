@@ -18,12 +18,12 @@ Apple Developer account needed (see "Two implementations" below for why).
 ## Data pipeline
 
 The menu catalog comes from Milano Ristorazione's published school menus
-(Moisè Loria / Scuola Secondaria, Estate 2026 term):
+(Moisè Loria / Scuola Secondaria, Inverno 2026/27 term):
 
 ```
-data/Grammature_al_crudo_Scuole_Estate_2026.pdf   — official PDF, raw ingredient grams per dish
+data/Grammature al crudo_Scuole Inverno 2026-27.pdf   — official PDF, raw ingredient grams per dish
         ↓ (manually transcribed)
-data/grammature_estate_2026.json                   — structured: dish → ingredients → grams, by age group
+data/grammature_inverno_2026.json                   — structured: dish → ingredients → grams, by age group
         ↓
 data/ingredient_carbs_per_100g.json                — CREA/INRAN-style reference table (g carbs per 100g)
         ↓ scripts/compute_dish_carbs.py

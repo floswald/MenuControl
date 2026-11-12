@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Computes total carbs per dish (by age group) from data/grammature_estate_2026.json
+Computes total carbs per dish (by age group) from data/grammature_inverno_2026.json
 ingredient grams and data/ingredient_carbs_per_100g.json reference values.
 
 Writes data/menu_catalog_carbs.json in the Menu catalog shape from specs.md:
@@ -35,7 +35,7 @@ def dish_carbs(dish, carb_table):
 
 
 def main():
-    grammature = load_json("grammature_estate_2026.json")
+    grammature = load_json("grammature_inverno_2026.json")
     carb_table = load_json("ingredient_carbs_per_100g.json")["values"]
 
     categories = grammature["categories"]
@@ -79,7 +79,7 @@ def main():
         catalog.append({"name": name, "category": "frutta_fresca", "carbs_g": carbs})
 
     out = {
-        "_source": "Computed from data/grammature_estate_2026.json x data/ingredient_carbs_per_100g.json. Approximate reference values, not lab-measured — see ingredient_carbs_per_100g.json _note.",
+        "_source": "Computed from data/grammature_inverno_2026.json x data/ingredient_carbs_per_100g.json. Approximate reference values, not lab-measured — see ingredient_carbs_per_100g.json _note.",
         "dishes": catalog,
     }
 

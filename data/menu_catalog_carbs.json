@@ -1,5 +1,5 @@
 {
-  "_source": "Computed from data/grammature_estate_2026.json x data/ingredient_carbs_per_100g.json. Approximate reference values, not lab-measured — see ingredient_carbs_per_100g.json _note.",
+  "_source": "Computed from data/grammature_inverno_2026.json x data/ingredient_carbs_per_100g.json. Approximate reference values, not lab-measured — see ingredient_carbs_per_100g.json _note.",
   "dishes": [
     {
       "name": "Gnocchi al pomodoro",
@@ -11,39 +11,48 @@
       }
     },
     {
-      "name": "Malloreddus BIO con ragù di pesce",
+      "name": "Lasagne al ragù di soia BIO",
       "category": "primi_piatti",
       "carbs_g": {
-        "infanzia": 39.5,
-        "primaria": 55.3,
-        "secondaria_adulti": 71.0
+        "infanzia": 37.4,
+        "primaria": 49.9,
+        "secondaria_adulti": 74.9
       }
     },
     {
-      "name": "Pasta BIO agli aromi",
+      "name": "Minestra di lenticchie con crostini con farina integrale BIO",
       "category": "primi_piatti",
       "carbs_g": {
-        "infanzia": 37.6,
-        "primaria": 52.7,
-        "secondaria_adulti": 67.7
+        "infanzia": 35.0,
+        "primaria": 42.8,
+        "secondaria_adulti": 63.0
       }
     },
     {
-      "name": "Pasta BIO aglio, olio e parmigiano",
+      "name": "Passato di verdura con crostini con farina integrale BIO",
       "category": "primi_piatti",
       "carbs_g": {
-        "infanzia": 37.6,
-        "primaria": 52.7,
-        "secondaria_adulti": 67.7
+        "infanzia": 16.0,
+        "primaria": 20.0,
+        "secondaria_adulti": 28.0
       }
     },
     {
-      "name": "Pasta BIO al sugo di pomodoro con peperoni",
+      "name": "Passato di verdura saporito con riso e orzo",
       "category": "primi_piatti",
       "carbs_g": {
-        "infanzia": 40.0,
-        "primaria": 56.1,
-        "secondaria_adulti": 72.1
+        "infanzia": 28.6,
+        "primaria": 34.5,
+        "secondaria_adulti": 51.7
+      }
+    },
+    {
+      "name": "Pasta BIO olio e parmigiano",
+      "category": "primi_piatti",
+      "carbs_g": {
+        "infanzia": 37.5,
+        "primaria": 52.5,
+        "secondaria_adulti": 67.5
       }
     },
     {
@@ -56,57 +65,30 @@
       }
     },
     {
-      "name": "Pasta BIO al ragù di soia BIO",
+      "name": "Pasta di farro BIO alla portofino",
       "category": "primi_piatti",
       "carbs_g": {
-        "infanzia": 39.8,
-        "primaria": 55.7,
-        "secondaria_adulti": 71.6
+        "infanzia": 36.2,
+        "primaria": 50.7,
+        "secondaria_adulti": 65.1
       }
     },
     {
-      "name": "Pasta BIO con melanzane alla siciliana",
+      "name": "Pasta integrale BIO con crema di broccoli e pesto",
       "category": "primi_piatti",
       "carbs_g": {
-        "infanzia": 39.7,
-        "primaria": 55.6,
-        "secondaria_adulti": 71.5
+        "infanzia": 35.8,
+        "primaria": 50.1,
+        "secondaria_adulti": 64.4
       }
     },
     {
-      "name": "Pasta di mais BIO al pomodoro e basilico",
+      "name": "Polenta BIO",
       "category": "primi_piatti",
       "carbs_g": {
-        "infanzia": 41.3,
-        "primaria": 57.9,
-        "secondaria_adulti": 74.4
-      }
-    },
-    {
-      "name": "Pasta di farro BIO al pesto con crema di zucchine",
-      "category": "primi_piatti",
-      "carbs_g": {
-        "infanzia": 35.6,
-        "primaria": 49.8,
-        "secondaria_adulti": 64.1
-      }
-    },
-    {
-      "name": "Pasta integrale BIO al pesto",
-      "category": "primi_piatti",
-      "carbs_g": {
-        "infanzia": 35.5,
-        "primaria": 49.7,
-        "secondaria_adulti": 63.9
-      }
-    },
-    {
-      "name": "Pasta integrale BIO al pomodoro",
-      "category": "primi_piatti",
-      "carbs_g": {
-        "infanzia": 36.8,
-        "primaria": 51.6,
-        "secondaria_adulti": 66.3
+        "infanzia": 37.5,
+        "primaria": 45.0,
+        "secondaria_adulti": 60.0
       }
     },
     {
@@ -123,26 +105,26 @@
       "category": "primi_piatti",
       "carbs_g": {
         "infanzia": 22.2,
-        "primaria": 27.5,
+        "primaria": 27.6,
         "secondaria_adulti": 33.5
       }
     },
     {
-      "name": "Riso all'olio",
+      "name": "Riso con ragù di Cefalo",
       "category": "primi_piatti",
       "carbs_g": {
-        "infanzia": 40.0,
-        "primaria": 56.0,
-        "secondaria_adulti": 72.0
+        "infanzia": 42.0,
+        "primaria": 58.8,
+        "secondaria_adulti": 75.5
       }
     },
     {
-      "name": "Riso olio e parmigiano",
+      "name": "Risotto al pomodoro",
       "category": "primi_piatti",
       "carbs_g": {
-        "infanzia": 40.0,
-        "primaria": 56.0,
-        "secondaria_adulti": 72.0
+        "infanzia": 41.6,
+        "primaria": 58.3,
+        "secondaria_adulti": 75.0
       }
     },
     {
@@ -164,6 +146,15 @@
       }
     },
     {
+      "name": "Vellutata con zucca con crostini con farina integrale BIO",
+      "category": "primi_piatti",
+      "carbs_g": {
+        "infanzia": 24.9,
+        "primaria": 31.2,
+        "secondaria_adulti": 43.7
+      }
+    },
+    {
       "name": "Bastoncini di pesce",
       "category": "secondi_piatti",
       "carbs_g": {
@@ -173,21 +164,12 @@
       }
     },
     {
-      "name": "Bocconcini di tacchino alla romana",
+      "name": "Bocconcini di tacchino alla cacciatora",
       "category": "secondi_piatti",
       "carbs_g": {
-        "infanzia": 3.8,
-        "primaria": 4.4,
-        "secondaria_adulti": 6.3
-      }
-    },
-    {
-      "name": "Bocconcini di tacchino senape e limone BIO",
-      "category": "secondi_piatti",
-      "carbs_g": {
-        "infanzia": 2.4,
-        "primaria": 2.7,
-        "secondaria_adulti": 4.0
+        "infanzia": 4.4,
+        "primaria": 5.0,
+        "secondaria_adulti": 7.2
       }
     },
     {
@@ -212,9 +194,9 @@
       "name": "Formaggi",
       "category": "secondi_piatti",
       "carbs_g": {
-        "infanzia": 1.1,
-        "primaria": 1.4,
-        "secondaria_adulti": 1.8
+        "infanzia": 0.9,
+        "primaria": 1.0,
+        "secondaria_adulti": 1.6
       }
     },
     {
@@ -227,21 +209,12 @@
       }
     },
     {
-      "name": "Halibut olio e limone biologico",
+      "name": "Limanda gratinata",
       "category": "secondi_piatti",
       "carbs_g": {
-        "infanzia": 0.1,
-        "primaria": 0.1,
-        "secondaria_adulti": 0.1
-      }
-    },
-    {
-      "name": "Hummus di ceci",
-      "category": "secondi_piatti",
-      "carbs_g": {
-        "infanzia": 11.0,
-        "primaria": 14.5,
-        "secondaria_adulti": 19.0
+        "infanzia": 3.8,
+        "primaria": 5.4,
+        "secondaria_adulti": 7.6
       }
     },
     {
@@ -263,12 +236,12 @@
       }
     },
     {
-      "name": "Polpette con soia in salsa curry",
+      "name": "Purè contadino",
       "category": "secondi_piatti",
       "carbs_g": {
-        "infanzia": 11.3,
-        "primaria": 16.9,
-        "secondaria_adulti": 22.6
+        "infanzia": 33.6,
+        "primaria": 44.9,
+        "secondaria_adulti": 56.0
       }
     },
     {
@@ -281,30 +254,48 @@
       }
     },
     {
-      "name": "Tonno",
+      "name": "Straccetti di tacchino alla romana",
+      "category": "secondi_piatti",
+      "carbs_g": {
+        "infanzia": 3.8,
+        "primaria": 4.4,
+        "secondaria_adulti": 6.3
+      }
+    },
+    {
+      "name": "Torta salata con ricotta e spinaci",
+      "category": "secondi_piatti",
+      "carbs_g": {
+        "infanzia": 13.5,
+        "primaria": 27.0,
+        "secondaria_adulti": 27.0
+      }
+    },
+    {
+      "name": "Totano dei marinai",
       "category": "secondi_piatti",
       "carbs_g": {
         "infanzia": 0.0,
-        "primaria": 0.0,
-        "secondaria_adulti": 0.0
+        "primaria": 8.6,
+        "secondaria_adulti": 10.3
       }
     },
     {
-      "name": "Uova strapazzate",
-      "category": "secondi_piatti",
-      "carbs_g": {
-        "infanzia": 0.3,
-        "primaria": 0.4,
-        "secondaria_adulti": 0.6
-      }
-    },
-    {
-      "name": "Carote a tronchetto",
+      "name": "Broccoli al parmigiano",
       "category": "contorni",
       "carbs_g": {
-        "infanzia": 3.0,
-        "primaria": 3.8,
-        "secondaria_adulti": 5.3
+        "infanzia": 2.3,
+        "primaria": 2.9,
+        "secondaria_adulti": 3.5
+      }
+    },
+    {
+      "name": "Carote e rape rosse julienne",
+      "category": "contorni",
+      "carbs_g": {
+        "infanzia": 2.5,
+        "primaria": 4.2,
+        "secondaria_adulti": 5.8
       }
     },
     {
@@ -317,12 +308,21 @@
       }
     },
     {
-      "name": "Cruditè di carote e zucchine con mais",
+      "name": "Cavolfiori gratinati",
       "category": "contorni",
       "carbs_g": {
-        "infanzia": 3.1,
-        "primaria": 5.0,
-        "secondaria_adulti": 7.0
+        "infanzia": 2.5,
+        "primaria": 2.8,
+        "secondaria_adulti": 3.5
+      }
+    },
+    {
+      "name": "Cavolo viola e insalata",
+      "category": "contorni",
+      "carbs_g": {
+        "infanzia": 1.4,
+        "primaria": 1.9,
+        "secondaria_adulti": 2.3
       }
     },
     {
@@ -341,6 +341,15 @@
         "infanzia": 3.5,
         "primaria": 5.6,
         "secondaria_adulti": 7.3
+      }
+    },
+    {
+      "name": "Finocchi in insalata",
+      "category": "contorni",
+      "carbs_g": {
+        "infanzia": 0.8,
+        "primaria": 1.4,
+        "secondaria_adulti": 1.9
       }
     },
     {
@@ -371,30 +380,12 @@
       }
     },
     {
-      "name": "Pomodori",
+      "name": "Patate arrosto",
       "category": "contorni",
       "carbs_g": {
-        "infanzia": 3.6,
-        "primaria": 4.1,
-        "secondaria_adulti": 4.8
-      }
-    },
-    {
-      "name": "Pomodori e cetrioli",
-      "category": "contorni",
-      "carbs_g": {
-        "infanzia": 2.7,
-        "primaria": 3.1,
-        "secondaria_adulti": 3.5
-      }
-    },
-    {
-      "name": "Spinaci all'olio",
-      "category": "contorni",
-      "carbs_g": {
-        "infanzia": 2.9,
-        "primaria": 3.6,
-        "secondaria_adulti": 4.3
+        "infanzia": 13.7,
+        "primaria": 18.9,
+        "secondaria_adulti": 22.3
       }
     },
     {
@@ -470,12 +461,21 @@
       }
     },
     {
-      "name": "Gelato coppa panna/cacao",
+      "name": "Budino al cacao equosolidale BIO",
       "category": "dessert",
       "carbs_g": {
-        "infanzia": 15.0,
-        "primaria": 15.0,
-        "secondaria_adulti": 15.0
+        "infanzia": 18.0,
+        "primaria": 18.0,
+        "secondaria_adulti": 18.0
+      }
+    },
+    {
+      "name": "Tortino BIO alla carota",
+      "category": "dessert",
+      "carbs_g": {
+        "infanzia": 15.8,
+        "primaria": 15.8,
+        "secondaria_adulti": 15.8
       }
     },
     {
