@@ -1,6 +1,6 @@
 import Foundation
 
-/// Age bands used by the school caterer's "grammature" tables (data/grammature_estate_2026.json).
+/// Age bands used by the school caterer's "grammature" tables (data/grammature_inverno_2026.json).
 /// The catalog JSON carries carbs for all three; the app picks one per the user's school level.
 public enum AgeGroup: String, Codable, CaseIterable, Sendable {
     case infanzia
