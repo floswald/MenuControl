@@ -2,7 +2,7 @@
 // Plain script: globals in the browser, module.exports in Node (tests/js/logic.test.js).
 
 (function (root) {
-  const APP_VERSION = "pwa-2";
+  const APP_VERSION = "pwa-3";
   const SETUP_PREFIX = "MC1.";
 
   const pad = (n) => String(n).padStart(2, "0");
@@ -116,14 +116,78 @@
       .map((s) => s.text);
   }
 
-  // Full-text search over description, notes, made_by and meal type. Empty query: all.
+  // Full-text search over description, notes, made_by, meal type and outcome note. Empty query: all.
   function searchEntries(entries, query) {
     const words = normalize(query).split(" ").filter(Boolean);
     if (!words.length) return entries || [];
     return (entries || []).filter((e) => {
-      const hay = normalize([e.description, e.notes, e.made_by, e.meal_type].join(" "));
+      const hay = normalize([e.description, e.notes, e.made_by, e.meal_type, e.outcome_note].join(" "));
       return words.every((w) => hay.includes(w));
     });
+  }
+
+  // ---- her carbs (g) and bolus (U) ----
+
+  const AMOUNT_MAX = { carbs_g: 300, bolus_u: 30 };
+
+  // What she typed -> stored text. "45", "12,5" -> "12.5", "40 - 50" / "40–50" -> "40-50".
+  // Returns {value} ("" if empty) or {error}.
+  function parseAmount(raw, field) {
+    const s = String(raw ?? "").trim().replace(/,/g, ".").replace(/\s*[-–—]\s*/g, "-");
+    if (!s) return { value: "" };
+    if (!/^\d+(\.\d+)?(-\d+(\.\d+)?)?$/.test(s)) return { error: field === "bolus_u" ? "Unità di insulina non valide" : "Carboidrati non validi" };
+    const parts = s.split("-").map(Number);
+    const lo = parts[0];
+    const hi = parts[parts.length - 1];
+    if (lo <= 0 || lo > hi || hi > AMOUNT_MAX[field])
+      return { error: field === "bolus_u" ? `Bolo tra 0 e ${AMOUNT_MAX.bolus_u} U` : `Carboidrati tra 0 e ${AMOUNT_MAX.carbs_g} g` };
+    return { value: parts.map(String).join("-") };
+  }
+
+  const OUTCOME_LABELS = { low: "⬇ bassa", ok: "✓ ok", high: "⬆ alta" };
+
+  // "45 g · 3.2 U · ⬆ alta" (only the parts she filled in).
+  function amountsLine(e) {
+    return [
+      e.carbs_g !== undefined && e.carbs_g !== "" ? `${e.carbs_g} g` : "",
+      e.bolus_u !== undefined && e.bolus_u !== "" ? `${e.bolus_u} U` : "",
+      OUTCOME_LABELS[e.outcome] || "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+
+  // Latest past entry with the same description (accents/case ignored) that has
+  // carbs, bolus or an outcome. A hint for her, never used to fill the form.
+  function lastTime(entries, description, excludeId) {
+    const n = normalize(description);
+    if (!n) return null;
+    let best = null;
+    for (const e of entries || []) {
+      if (e.id === excludeId || normalize(e.description) !== n || !amountsLine(e)) continue;
+      if (!best || e.meal_time > best.meal_time) best = e;
+    }
+    return best;
+  }
+
+  // Outcome set/changed: stamp outcome_at. Cleared: clear it.
+  function outcomeFields(prev, outcome, note, now = new Date()) {
+    const o = outcome || "";
+    const changed = o !== (prev.outcome || "") || (note || "") !== (prev.outcome_note || "");
+    return {
+      outcome: o,
+      outcome_note: note || "",
+      outcome_at: !o && !note ? "" : changed ? now.toISOString() : prev.outcome_at || now.toISOString(),
+    };
+  }
+
+  // Meals between 2 h and 3 days old without an outcome: candidates for "com'è andata?".
+  function needsOutcome(e, now = new Date()) {
+    if (e.outcome) return false;
+    const d = parseLocalMinute(e.meal_time);
+    if (!d) return false;
+    const age = (now - d) / 3600000;
+    return age >= 2 && age <= 72;
   }
 
   // ---- setup code: URL + token in one paste ("MC1." + base64url(JSON)) ----
@@ -192,6 +256,12 @@
     visibleEntries,
     suggestions,
     searchEntries,
+    parseAmount,
+    amountsLine,
+    lastTime,
+    outcomeFields,
+    needsOutcome,
+    OUTCOME_LABELS,
     encodeSetupCode,
     decodeSetupCode,
     legacyTrayToEntries,

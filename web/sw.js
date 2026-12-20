@@ -1,4 +1,4 @@
-const CACHE_NAME = "menucontrol-v3";
+const CACHE_NAME = "menucontrol-v4";
 const ASSETS = [
   "./",
   "index.html",

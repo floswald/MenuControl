@@ -135,3 +135,49 @@ test("legacy tray logs become valid entries with stable ids", () => {
   assert.equal(core.validateEntry(e), null);
   assert.equal(L.legacyTrayToEntries(tray, now)[0].id, e.id);
 });
+
+test("parseAmount normalizes her carbs and bolus, rejects nonsense", () => {
+  assert.deepEqual(L.parseAmount("45", "carbs_g"), { value: "45" });
+  assert.deepEqual(L.parseAmount(" 12,5 ", "bolus_u"), { value: "12.5" });
+  assert.deepEqual(L.parseAmount("40 – 50", "carbs_g"), { value: "40-50" });
+  assert.deepEqual(L.parseAmount("", "carbs_g"), { value: "" });
+  assert.match(L.parseAmount("tanti", "carbs_g").error, /Carboidrati/);
+  assert.match(L.parseAmount("50-40", "carbs_g").error, /tra 0 e 300/);
+  assert.match(L.parseAmount("31", "bolus_u").error, /Bolo tra 0 e 30/);
+  assert.match(L.parseAmount("0", "bolus_u").error, /Bolo/);
+});
+
+test("amountsLine and lastTime: hint from the latest same food with values", () => {
+  const es = [
+    { id: "a", meal_time: "2026-12-01T13:00", description: "Pollo al latte del nonno", carbs_g: "40", bolus_u: "2.5" },
+    { id: "b", meal_time: "2026-12-10T13:00", description: "pollo al latte del NONNO", carbs_g: "45", bolus_u: "3.2", outcome: "high" },
+    { id: "c", meal_time: "2026-12-15T13:00", description: "Pollo al latte del nonno" }, // nothing to show
+    { id: "d", meal_time: "2026-12-16T13:00", description: "Pizza", carbs_g: "80" },
+  ];
+  assert.equal(L.amountsLine(es[1]), "45 g · 3.2 U · ⬆ alta");
+  assert.equal(L.amountsLine(es[2]), "");
+  assert.equal(L.lastTime(es, "pollo al latte del nonno").id, "b");
+  assert.equal(L.lastTime(es, "pollo al latte del nonno", "b").id, "a"); // editing b: hint from earlier one
+  assert.equal(L.lastTime(es, "pollo"), null); // exact food only
+});
+
+test("outcomeFields stamps outcome_at only on change; needsOutcome window", () => {
+  const now = new Date("2026-12-20T20:00:00Z");
+  const set = L.outcomeFields({}, "high", "ipo dopo", now);
+  assert.deepEqual(set, { outcome: "high", outcome_note: "ipo dopo", outcome_at: now.toISOString() });
+  const later = new Date("2026-12-21T08:00:00Z");
+  assert.equal(L.outcomeFields(set, "high", "ipo dopo", later).outcome_at, now.toISOString());
+  assert.equal(L.outcomeFields(set, "ok", "ipo dopo", later).outcome_at, later.toISOString());
+  assert.deepEqual(L.outcomeFields(set, "", "", later), { outcome: "", outcome_note: "", outcome_at: "" });
+  const at = (h) => new Date(2026, 11, 20, h, 0);
+  const meal = { meal_time: "2026-12-20T12:00" };
+  assert.equal(L.needsOutcome(meal, at(13)), false); // too soon
+  assert.equal(L.needsOutcome(meal, at(15)), true);
+  assert.equal(L.needsOutcome({ ...meal, outcome: "ok" }, at(15)), false);
+  assert.equal(L.needsOutcome(meal, new Date(2026, 11, 24, 12, 0)), false); // older than 3 days
+});
+
+test("search finds words in her outcome note", () => {
+  const es = [{ id: "a", meal_time: "2026-12-01T13:00", description: "Risotto", outcome_note: "ipo alle 16" }];
+  assert.equal(L.searchEntries(es, "ipo").length, 1);
+});

@@ -104,3 +104,21 @@ test("parseRequest checks config, JSON, token, action", () => {
   assert.match(core.parseRequest('{"token":"t","action":"drop"}', "t").error, /unknown action/);
   assert.equal(core.parseRequest('{"token":"t","action":"list"}', "t").req.action, "list");
 });
+
+test("validateEntry checks her carbs, bolus and outcome", () => {
+  for (const ok of [{ carbs_g: "45" }, { carbs_g: 45 }, { carbs_g: "40-50" }, { carbs_g: "12.5" }, { bolus_u: "3.2" }, { bolus_u: "" }, { outcome: "high" }, { outcome: "" }]) {
+    assert.equal(core.validateEntry({ ...base(), ...ok }), null, JSON.stringify(ok));
+  }
+  assert.match(core.validateEntry({ ...base(), carbs_g: "tanti" }), /invalid carbs_g/);
+  assert.match(core.validateEntry({ ...base(), carbs_g: "50-40" }), /carbs_g out of range/);
+  assert.match(core.validateEntry({ ...base(), carbs_g: "0" }), /carbs_g out of range/);
+  assert.match(core.validateEntry({ ...base(), bolus_u: "55" }), /bolus_u out of range/);
+  assert.match(core.validateEntry({ ...base(), bolus_u: "3,2" }), /invalid bolus_u/);
+  assert.match(core.validateEntry({ ...base(), outcome: "meh" }), /invalid outcome/);
+});
+
+test("outcome columns are appended at the end of the sheet", () => {
+  assert.deepEqual(H.slice(-3), ["outcome", "outcome_note", "outcome_at"]);
+  const old = H.slice(0, -3);
+  assert.deepEqual(core.reconcileHeaders(old).slice(-3), ["outcome", "outcome_note", "outcome_at"]);
+});

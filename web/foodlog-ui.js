@@ -22,6 +22,7 @@
   let editing = null; // entry being edited, or null
   let chosenTime = null; // Date chosen for "eaten earlier", or null = now
   let deleteArmed = false;
+  let chosenOutcome = ""; // "", "low", "ok", "high" (edit mode only)
 
   // ---------- storage ----------
 
@@ -115,9 +116,29 @@
     $("delete-entry").classList.add("hidden");
     $("delete-entry").textContent = "Elimina";
     $("suggest").innerHTML = "";
+    $("last-time").textContent = "";
+    $("outcome-box").classList.add("hidden");
+    setOutcome("");
   }
 
-  function startEdit(id) {
+  function setOutcome(o) {
+    chosenOutcome = o || "";
+    document.querySelectorAll("#outcome-chips .chip").forEach((b) => b.classList.toggle("active", b.dataset.outcome === chosenOutcome));
+  }
+
+  function onOutcomeChip(e) {
+    const b = e.target.closest(".chip");
+    if (b) setOutcome(b.dataset.outcome === chosenOutcome ? "" : b.dataset.outcome); // tap again to clear
+  }
+
+  // Hint only: what she logged last time for the same food. Never fills the fields.
+  function renderLastTime() {
+    const e = L.lastTime(visible(), $("desc").value, editing && editing.id);
+    const d = e && L.parseLocalMinute(e.meal_time);
+    $("last-time").textContent = e ? `ultima volta (${d ? dayLabel(d) : e.meal_time}): ${L.amountsLine(e)}` : "";
+  }
+
+  function startEdit(id, focusOutcome = false) {
     const e = visible().find((x) => x.id === id);
     if (!e) return;
     resetForm();
@@ -125,21 +146,32 @@
     $("desc").value = e.description || "";
     $("made-by").value = e.made_by || "";
     $("notes").value = e.notes || "";
+    $("carbs").value = e.carbs_g || "";
     $("bolus").value = e.bolus_u || "";
+    $("outcome-note").value = e.outcome_note || "";
+    setOutcome(e.outcome);
+    $("outcome-box").classList.remove("hidden");
     setTime(L.parseLocalMinute(e.meal_time));
     $("time-options").classList.remove("hidden");
-    if (e.made_by || e.notes || e.bolus_u) $("more").classList.remove("hidden");
+    if (e.made_by || e.notes) $("more").classList.remove("hidden");
+    renderLastTime();
     $("form-title").textContent = "Modifica pasto";
     $("save-button").textContent = "Salva modifiche";
     $("cancel-edit").classList.remove("hidden");
     $("delete-entry").classList.remove("hidden");
     $("log-screen").scrollTop = 0;
     showMsg("save-msg", "");
+    if (focusOutcome) $("outcome-box").scrollIntoView({ block: "center" });
   }
 
+  // Form fields besides description and time. Returns {extra} or {error}.
   function extras() {
-    const bolus = $("bolus").value.trim().replace(",", ".");
-    return { made_by: $("made-by").value.trim(), notes: $("notes").value.trim(), bolus_u: bolus };
+    const carbs = L.parseAmount($("carbs").value, "carbs_g");
+    const bolus = L.parseAmount($("bolus").value, "bolus_u");
+    if (carbs.error || bolus.error) return { error: carbs.error || bolus.error };
+    const extra = { made_by: $("made-by").value.trim(), notes: $("notes").value.trim(), carbs_g: carbs.value, bolus_u: bolus.value };
+    if (editing) Object.assign(extra, L.outcomeFields(editing, chosenOutcome, $("outcome-note").value.trim()));
+    return { extra };
   }
 
   function onSave(ev) {
@@ -150,16 +182,16 @@
       $("desc").focus();
       return;
     }
-    const bolus = extras().bolus_u;
-    if (bolus && !(Number(bolus) > 0 && Number(bolus) < 30)) {
-      showMsg("save-msg", "Unità di insulina non valide", "error");
+    const { extra, error } = extras();
+    if (error) {
+      showMsg("save-msg", error, "error");
       return;
     }
     let entry;
     if (editing) {
-      entry = L.editEntry(editing, { description, mealDate: chosenTime || undefined, extra: extras() });
+      entry = L.editEntry(editing, { description, mealDate: chosenTime || undefined, extra });
     } else {
-      entry = L.makeEntry({ description, mealDate: chosenTime || undefined, extra: extras() });
+      entry = L.makeEntry({ description, mealDate: chosenTime || undefined, extra });
     }
     outbox.enqueueUpsert(entry);
     const when = L.parseLocalMinute(entry.meal_time);
@@ -199,11 +231,14 @@
       .slice(0, 300)
       .map((e) => {
         const d = L.parseLocalMinute(e.meal_time);
-        const sub = [e.made_by, e.notes, e.bolus_u ? `${e.bolus_u} U penna` : ""].filter(Boolean).join(" · ");
+        const amounts = L.amountsLine(e);
+        const sub = [e.made_by, e.notes, e.outcome_note].filter(Boolean).join(" · ");
+        const ask = L.needsOutcome(e) ? `<button type="button" class="link small ask" data-ask="1">com'è andata?</button>` : "";
         return `<div class="log-entry" data-id="${escapeHtml(e.id)}">
           <div class="row"><span class="when">${d ? dayLabel(d) + " · " + hhmm(d) : escapeHtml(e.meal_time)}</span>
           <span class="type">${escapeHtml(e.meal_type || "")}${e._pending ? " · ⏳" : ""}</span></div>
           <div class="desc">${escapeHtml(e.description)}</div>
+          ${amounts || ask ? `<div class="amounts-line">${escapeHtml(amounts)}${amounts && ask ? " · " : ""}${ask}</div>` : ""}
           ${sub ? `<div class="sub">${escapeHtml(sub)}</div>` : ""}
         </div>`;
       })
@@ -318,12 +353,17 @@
   function init() {
     migrateLegacyTray();
     $("log-form").addEventListener("submit", onSave);
-    $("desc").addEventListener("input", renderSuggestions);
+    $("desc").addEventListener("input", () => {
+      renderSuggestions();
+      renderLastTime();
+    });
+    $("outcome-chips").addEventListener("click", onOutcomeChip);
     $("suggest").addEventListener("click", (e) => {
       const b = e.target.closest(".chip");
       if (!b) return;
       $("desc").value = b.textContent;
       $("suggest").innerHTML = "";
+      renderLastTime();
     });
     $("time-toggle").addEventListener("click", () => $("time-options").classList.toggle("hidden"));
     $("time-options").addEventListener("click", onTimeChip);
@@ -337,7 +377,7 @@
     $("search").addEventListener("input", render);
     $("log-list").addEventListener("click", (e) => {
       const item = e.target.closest(".log-entry");
-      if (item) startEdit(item.dataset.id);
+      if (item) startEdit(item.dataset.id, !!e.target.closest("[data-ask]"));
     });
     $("setup-save").addEventListener("click", onSetupSave);
     $("sync-now").addEventListener("click", sync);
