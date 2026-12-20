@@ -68,3 +68,11 @@ curl -sL -H 'Content-Type: text/plain' -d '{"token":"<TOKEN>","action":"ping"}' 
 - Anyone with both the URL and the token can read and write the log. Treat the token like a password. To revoke it, change the `TOKEN` script property; every device then needs the new value.
 - The script runs as you and can access only the Sheet it is bound to (`SpreadsheetApp.getActiveSpreadsheet`).
 - The token travels in the POST body, never in the URL.
+
+## Testing the connection (phase 1 check)
+
+1. **Terminal:** run the curl `ping` above. Expect `{"ok":true,...}`.
+2. **Mac browser:** `cd web && python3 -m http.server 8000`, open `http://localhost:8000/foodlog-spike.html`, save URL and token, press 1–4. (`localhost` is a secure context; a LAN IP like `192.168.x.x` is not, and the page will fail there.)
+3. **Her iPhone (the test that matters):** needs https, so the page must be on GitHub Pages, which deploys only from `main`. After merging, open `https://floswald.github.io/MenuControl/foodlog-spike.html`, enter URL and token, press 1–4, then 4 to clean up. The page and `foodlog-api.js` contain no secrets, and the installed app is unaffected (the service worker doesn't cache them).
+
+The phone keeps unsent entries in its outbox on every error except "this entry is invalid", which goes to a separate failed store. A wrong token or a Google outage never loses entries.

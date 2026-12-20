@@ -8,12 +8,14 @@
 (function (root) {
   const CONFIG_KEY = "foodlog.config.v1"; // {url, token}: entered once in settings
   const OUTBOX_KEY = "foodlog.outbox.v1"; // ops not yet confirmed by the server
+  const FAILED_KEY = "foodlog.failed.v1"; // ops the server rejected as invalid: kept, never dropped
 
   class FoodLogError extends Error {
-    constructor(message, { network = false } = {}) {
+    constructor(message, { network = false, rejected = false } = {}) {
       super(message);
       this.name = "FoodLogError";
-      this.network = network; // true: retry later; false: server rejected it
+      this.network = network; // transport problem (offline, 5xx)
+      this.rejected = rejected; // server says THIS entry is invalid; anything else: keep and retry
     }
   }
 
@@ -59,7 +61,11 @@
         // Usually a Google login/error HTML page: wrong URL or deployment access.
         throw new FoodLogError("response is not JSON (check the web app URL and that access is 'Anyone')");
       }
-      if (!data.ok) throw new FoodLogError(data.error || "unknown error", { network: data.error === "busy, retry" });
+      if (!data.ok)
+        throw new FoodLogError(data.error || "unknown error", {
+          network: data.error === "busy, retry",
+          rejected: data.rejected === true,
+        });
       return data;
     }
 
@@ -100,9 +106,20 @@
       this._write([...this.pending(), { op: "delete", id, updated_at: updatedAt }]);
     }
 
-    // Sends queued ops in order. Stops at the first network error (keeps the
-    // rest for next time). An op the server rejects (e.g. invalid entry) is
-    // moved to `failed` so it cannot block the queue forever.
+    failed() {
+      try {
+        return JSON.parse(this.storage.getItem(FAILED_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    // Sends queued ops in order. Nothing is ever dropped:
+    // * any error except a per-entry rejection (offline, wrong token, Google
+    //   error page, server not configured) stops the flush and keeps the
+    //   whole queue for next time;
+    // * an op the server rejects as invalid moves to the persisted failed
+    //   store (FAILED_KEY) so it can't block the queue, and can be fixed later.
     async flush(api) {
       const sent = [];
       const failed = [];
@@ -114,11 +131,13 @@
           else await api.remove(op.id, op.updated_at);
           sent.push(op);
         } catch (err) {
-          if (err.network) {
+          if (!err.rejected) {
             this._write(ops);
             return { sent, failed, remaining: ops.length, error: err.message };
           }
-          failed.push({ ...op, error: err.message });
+          const rec = { ...op, error: err.message };
+          this.storage.setItem(FAILED_KEY, JSON.stringify([...this.failed(), rec]));
+          failed.push(rec);
         }
         ops = ops.slice(1);
         this._write(ops);
