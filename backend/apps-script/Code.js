@@ -41,12 +41,14 @@ function doPost(e) {
     if (req.action === "upsert") {
       incoming = req.entry;
       var err = validateEntry(incoming);
-      if (err) return json_({ ok: false, error: err });
+      // rejected: true marks a problem with THIS entry (client may set it aside);
+      // every other error means "keep the queue and retry later".
+      if (err) return json_({ ok: false, error: err, rejected: true });
     } else {
       // delete = soft delete (tombstone), so the analysis keeps an audit trail
       // and offline replicas learn about the deletion on their next list.
       if (typeof req.id !== "string" || typeof req.updated_at !== "string")
-        return json_({ ok: false, error: "id and updated_at required" });
+        return json_({ ok: false, error: "id and updated_at required", rejected: true });
       incoming = { id: req.id, deleted_at: req.updated_at, updated_at: req.updated_at };
     }
 

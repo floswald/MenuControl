@@ -89,12 +89,46 @@ test("outbox moves rejected op to failed and continues", async () => {
   const box = new FoodLogOutbox(s);
   box.enqueueUpsert(entry("bad12345", ""));
   box.enqueueUpsert(entry("good1234"));
-  const f = fakeFetch((b) => (b.entry.description ? { ok: true, result: "insert" } : { ok: false, error: "description required" }));
+  const f = fakeFetch((b) =>
+    b.entry.description ? { ok: true, result: "insert" } : { ok: false, error: "description required", rejected: true }
+  );
   const r = await box.flush(new FoodLogApi({ url: "u", token: "t", fetchImpl: f }));
   assert.equal(r.failed.length, 1);
   assert.equal(r.failed[0].error, "description required");
   assert.equal(r.sent.length, 1);
   assert.deepEqual(box.pending(), []);
+  // rejected entry is persisted, survives reload
+  const reloaded = new FoodLogOutbox(s).failed();
+  assert.equal(reloaded.length, 1);
+  assert.equal(reloaded[0].entry.id, "bad12345");
+});
+
+for (const [name, reply] of [
+  ["unauthorized (wrong token)", { ok: false, error: "unauthorized" }],
+  ["server not configured", { ok: false, error: "server not configured: set TOKEN script property" }],
+  ["non-JSON reply (Google login/error page)", "html"],
+]) {
+  test(`outbox keeps whole queue on ${name}`, async () => {
+    const s = new MemStorage();
+    const box = new FoodLogOutbox(s);
+    box.enqueueUpsert(entry("a1234567"));
+    box.enqueueUpsert(entry("b1234567"));
+    const r = await box.flush(new FoodLogApi({ url: "u", token: "t", fetchImpl: fakeFetch(() => reply) }));
+    assert.equal(r.sent.length, 0);
+    assert.equal(r.remaining, 2);
+    assert.deepEqual(new FoodLogOutbox(s).pending().map((o) => o.entry.id), ["a1234567", "b1234567"]);
+    assert.deepEqual(box.failed(), []);
+  });
+}
+
+test("HTTP 4xx keeps queue", async () => {
+  const s = new MemStorage();
+  const box = new FoodLogOutbox(s);
+  box.enqueueUpsert(entry("a1234567"));
+  const f = async () => ({ ok: false, status: 429, json: async () => ({}) });
+  const r = await box.flush(new FoodLogApi({ url: "u", token: "t", fetchImpl: f }));
+  assert.equal(r.remaining, 1);
+  assert.equal(box.pending().length, 1);
 });
 
 test("config load/save trims and requires both fields", () => {
