@@ -50,18 +50,46 @@ treat as approximate.
 The age group used for carb totals is `secondaria_adulti` (her school
 level — larger portions than `infanzia`/`primaria`).
 
+## Diario (food log)
+
+The PWA's main tab is a food log: she types what she ate, and the time
+defaults to now (−15 / −30 / −1 ora / any date for backfilling). Suggestions
+come from past entries, and a search box covers the whole history. Tap an
+entry to edit or delete it. A school tray logged in the Vassoio tab becomes a
+Diario entry too.
+
+Entries are stored in a private Google Sheet through a small Apps Script
+backend (setup: [backend/README.md](backend/README.md)). Every save goes to
+the phone's outbox first and is sent when online, so nothing is lost offline
+or before the phone is connected. Carbs, insulin and glucose are not asked
+for: they come from the pump data, joined later in DiabetesControl.
+
+### Connecting a phone (once per phone)
+
+1. On the Mac, make the setup code (URL + token, never printed), in fish:
+   ```
+   env FOODLOG_TOKEN=$MENUCONTROL node scripts/make-setup-code.js '<web app /exec URL>' | pbcopy
+   ```
+2. Paste it into a note and AirDrop the note to the phone.
+3. On the phone, open MenuControl **from the home screen** (not Safari: the
+   home-screen app has its own storage), go to ⚙️ Impostazioni, paste the
+   code, tap **Salva e verifica**. It should say "Collegato ✓".
+4. Delete the note.
+
+To revoke a phone or a leaked code: change the `TOKEN` script property,
+then reconnect the phones with a new code. Unsent entries stay queued.
+
 ## Two implementations
 
 | | `web/` (PWA) | `MenuControlCore` + Xcode (native) |
 |---|---|---|
 | Install | Safari → Add to Home Screen | Xcode → device, needs re-signing every 7 days on a free Apple ID (or $99/yr dev account) |
 | Logic | vanilla JS, mirrors the Swift package | Swift, unit-tested |
-| Persistence | `localStorage` | JSON file in app Documents |
+| Persistence | Google Sheet via Apps Script (outbox in `localStorage`) | JSON file in app Documents |
 | Status | **primary, in daily use** | kept for future native-only features (Shortcuts integration, etc.) |
 
-Both read the same `menu_catalog_carbs.json` and write/read the same JSON
-meal-log schema (see specs.md §5), so a log entry means the same thing in
-either.
+Both read the same `menu_catalog_carbs.json`. The native app still keeps the
+old local-only tray log (specs.md §5); the PWA has moved to the Diario.
 
 ## Repo layout
 
@@ -75,6 +103,11 @@ MenuControlCore/            — Swift package: models, carb logic, SwiftUI views
   Tests/
 MenuControl/                — Xcode project (app target wrapping MenuControlCore)
 web/                         — PWA: index.html, app.js, style.css, service worker
+  foodlog-*.js                — Diario: API client + outbox, pure logic, screens
+backend/                     — Apps Script backend for the Diario (Google Sheet)
+scripts/make-setup-code.js  — one-paste setup code for connecting a phone
+tests/js/                    — Node tests (npm test)
+tests/ui/                    — headless Chrome test of the Diario
 .github/workflows/pages.yml — deploys web/ to GitHub Pages on push to main
 ```
 
@@ -85,6 +118,13 @@ Tools — `xcode-select -s /Applications/Xcode.app/Contents/Developer`):
 
 ```
 cd MenuControlCore && swift test
+```
+
+Diario tests:
+
+```
+npm test                                                        # logic, client, backend core
+uv run --no-project --with playwright python tests/ui/diario_ui_test.py   # browser, offline
 ```
 
 PWA local testing:
