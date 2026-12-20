@@ -10,25 +10,75 @@
 <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-180.png">
 <title>MenuControl</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
   <header class="tabbar-top">
-    <h1 id="screen-title">Il vassoio di oggi</h1>
+    <h1 id="screen-title">Diario pasti</h1>
   </header>
 
-  <main id="tray-screen" class="screen">
+  <main id="log-screen" class="screen">
+    <div id="setup-banner" class="banner hidden">
+      Diario non ancora collegato: i pasti restano salvati su questo telefono.
+      <button type="button" class="link" data-goto="settings">Collega</button>
+    </div>
+    <form id="log-form" class="card form" autocomplete="off">
+      <label for="desc" id="form-title" class="form-title">Cosa hai mangiato?</label>
+      <input id="desc" type="text" enterkeyhint="done" autocapitalize="sentences"
+             placeholder="es. pollo al latte del nonno">
+      <div id="suggest" class="chips"></div>
+      <div class="time-row">
+        <span>🕐 <span id="time-label">adesso</span></span>
+        <button type="button" id="time-toggle" class="link">mangiato prima?</button>
+      </div>
+      <div id="time-options" class="chips hidden">
+        <button type="button" class="chip" data-minus="15">−15 min</button>
+        <button type="button" class="chip" data-minus="30">−30 min</button>
+        <button type="button" class="chip" data-minus="60">−1 ora</button>
+        <button type="button" class="chip" data-minus="custom">altro…</button>
+        <input id="custom-time" type="datetime-local" class="hidden">
+      </div>
+      <button type="button" id="more-toggle" class="link small">+ altro (facoltativo)</button>
+      <div id="more" class="hidden">
+        <input id="made-by" type="text" placeholder="chi l'ha preparato?">
+        <input id="notes" type="text" placeholder="note">
+        <input id="bolus" type="text" inputmode="decimal" placeholder="unità con la penna (solo se non col microinfusore)">
+      </div>
+      <div class="form-actions">
+        <button type="submit" id="save-button" class="primary">Salva</button>
+        <button type="button" id="cancel-edit" class="secondary hidden">Annulla</button>
+        <button type="button" id="delete-entry" class="danger hidden">Elimina</button>
+      </div>
+      <div id="save-msg" class="msg"></div>
+    </form>
+    <div id="sync-status" class="sync-status"></div>
+    <input id="search" type="search" placeholder="🔍 Cerca nei pasti (es. pollo, nonno, pizza)">
+    <div id="log-list"></div>
+    <p id="log-empty" class="empty-state hidden">Nessun pasto ancora.<br>Quello che salvi comparirà qui.</p>
+  </main>
+
+  <main id="tray-screen" class="screen hidden">
     <div id="catalog-list"></div>
   </main>
 
-  <main id="history-screen" class="screen hidden">
-    <div id="history-list"></div>
-    <p id="history-empty" class="empty-state hidden">Nessun pasto registrato.<br>I pasti registrati compariranno qui.</p>
+  <main id="settings-screen" class="screen hidden">
+    <div class="card form">
+      <div class="form-title">Collega il diario</div>
+      <p class="hint">Incolla il codice di configurazione (inizia con <code>MC1.</code>). Serve una volta sola su ogni telefono.</p>
+      <textarea id="setup-code" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      <button type="button" id="setup-save" class="primary">Salva e verifica</button>
+      <div id="setup-msg" class="msg"></div>
+    </div>
+    <div class="card form">
+      <div id="settings-status"></div>
+      <button type="button" id="sync-now" class="secondary">Sincronizza ora</button>
+    </div>
   </main>
 
-  <footer id="tray-footer" class="footer">
+  <footer id="tray-footer" class="footer hidden">
     <div class="totals">
       <div class="total">
         <span class="total-label">Totale carboidrati</span>
@@ -39,11 +89,15 @@
   </footer>
 
   <nav class="tabbar-bottom">
-    <button class="tab-button active" data-tab="tray">🍽️<span>Vassoio</span></button>
-    <button class="tab-button" data-tab="history">🕐<span>Storico</span></button>
+    <button class="tab-button active" data-tab="log"><span class="icon">✏️</span><span>Diario</span></button>
+    <button class="tab-button" data-tab="tray"><span class="icon">🍽️</span><span>Vassoio</span></button>
+    <button class="tab-button" data-tab="settings"><span class="icon">⚙️</span><span>Impostazioni</span></button>
   </nav>
 </div>
 
+<script src="foodlog-api.js"></script>
+<script src="foodlog-logic.js"></script>
+<script src="foodlog-ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
