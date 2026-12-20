@@ -20,17 +20,36 @@ var FOODLOG_HEADERS = [
   "description",
   "notes",
   "made_by",
-  "bolus_u",
+  "bolus_u", // her bolus in units, as she entered it ("3.2")
   "menucontrol_items",
   "app_version",
+  "carbs_g", // her carb estimate in grams: "45" or a range "40-50"
   // reserved: not asked for in the UI (see DiabetesControl/FOODLOG.md §4)
-  "carbs_g",
   "carb_confidence",
   "portion",
   "tags",
   "prebolus_min",
   "activity_after",
+  // "how it went", filled in later from the Diario
+  "outcome", // "" | "low" | "ok" | "high"
+  "outcome_note",
+  "outcome_at",
 ];
+
+var OUTCOMES = ["", "low", "ok", "high"];
+var AMOUNT_RE = /^\d+(\.\d+)?(-\d+(\.\d+)?)?$/;
+var AMOUNT_MAX = { carbs_g: 400, bolus_u: 40 };
+
+// "" or a positive amount / range "lo-hi" with lo <= hi <= max. Returns error or null.
+function checkAmount(name, v) {
+  if (v === undefined || v === null || v === "") return null;
+  var s = String(v);
+  if (!AMOUNT_RE.test(s)) return "invalid " + name;
+  var parts = s.split("-").map(Number);
+  if (parts[0] <= 0 || parts[parts.length - 1] > AMOUNT_MAX[name] || parts[0] > parts[parts.length - 1])
+    return name + " out of range";
+  return null;
+}
 
 var MEAL_TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
 var UTC_OFFSET_RE = /^[+-]\d{2}:\d{2}$/;
@@ -49,6 +68,9 @@ function validateEntry(entry) {
     return "invalid utc_offset (expected +HH:MM)";
   if (typeof entry.updated_at !== "string" || entry.updated_at === "")
     return "updated_at required";
+  var amountErr = checkAmount("carbs_g", entry.carbs_g) || checkAmount("bolus_u", entry.bolus_u);
+  if (amountErr) return amountErr;
+  if (entry.outcome != null && OUTCOMES.indexOf(String(entry.outcome)) === -1) return "invalid outcome";
   for (var i = 0; i < FOODLOG_HEADERS.length; i++) {
     var v = entry[FOODLOG_HEADERS[i]];
     if (typeof v === "string" && v.length > MAX_TEXT) return FOODLOG_HEADERS[i] + " too long";
@@ -152,6 +174,7 @@ function parseRequest(body, expectedToken) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     FOODLOG_HEADERS: FOODLOG_HEADERS,
+    OUTCOMES: OUTCOMES,
     validateEntry: validateEntry,
     entryToRow: entryToRow,
     rowToEntry: rowToEntry,

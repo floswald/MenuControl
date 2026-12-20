@@ -41,11 +41,24 @@
         <button type="button" class="chip" data-minus="custom">altro…</button>
         <input id="custom-time" type="datetime-local" class="hidden">
       </div>
+      <div class="amounts">
+        <label>CHO <input id="carbs" type="text" inputmode="decimal" placeholder="—" aria-label="carboidrati in grammi"> g</label>
+        <label>Bolo <input id="bolus" type="text" inputmode="decimal" placeholder="—" aria-label="bolo in unità"> U</label>
+      </div>
+      <div id="last-time" class="last-time"></div>
+      <div id="outcome-box" class="outcome-box hidden">
+        <div class="small-title">Com'è andata?</div>
+        <div id="outcome-chips" class="chips">
+          <button type="button" class="chip" data-outcome="low">⬇ bassa</button>
+          <button type="button" class="chip" data-outcome="ok">✓ ok</button>
+          <button type="button" class="chip" data-outcome="high">⬆ alta</button>
+        </div>
+        <input id="outcome-note" type="text" placeholder="nota (ipo alle 16, troppo bolo…)">
+      </div>
       <button type="button" id="more-toggle" class="link small">+ altro (facoltativo)</button>
       <div id="more" class="hidden">
         <input id="made-by" type="text" placeholder="chi l'ha preparato?">
         <input id="notes" type="text" placeholder="note">
-        <input id="bolus" type="text" inputmode="decimal" placeholder="unità con la penna (solo se non col microinfusore)">
       </div>
       <div class="form-actions">
         <button type="submit" id="save-button" class="primary">Salva</button>

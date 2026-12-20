@@ -56,13 +56,24 @@ The PWA's main tab is a food log: she types what she ate, and the time
 defaults to now (−15 / −30 / −1 ora / any date for backfilling). Suggestions
 come from past entries, and a search box covers the whole history. Tap an
 entry to edit or delete it. A school tray logged in the Vassoio tab becomes a
-Diario entry too.
+Diario entry too, with the menu's carb total as its CHO.
+
+Next to the description she can note her carb estimate (**CHO g**, e.g. `45`
+or `40-50`) and the **bolus** she gave (U). Both are optional. Searching
+"nonno" then shows e.g. `Pollo al latte del nonno · 45 g · 3.2 U`. When she
+types a food she has logged before, a hint shows what she noted last time; it
+never fills the fields, and the app never suggests a bolus.
+
+**Com'è andata?** Later (the list asks for meals 2 h to 3 days old), she taps
+an entry and picks ⬇ bassa / ✓ ok / ⬆ alta, with an optional note. The note
+is searchable too.
 
 Entries are stored in a private Google Sheet through a small Apps Script
 backend (setup: [backend/README.md](backend/README.md)). Every save goes to
 the phone's outbox first and is sent when online, so nothing is lost offline
-or before the phone is connected. Carbs, insulin and glucose are not asked
-for: they come from the pump data, joined later in DiabetesControl.
+or before the phone is connected. The app never needs pump or CGM data; the
+pump's own records and the glucose response are joined later in
+DiabetesControl.
 
 ### Connecting a phone (once per phone)
 
