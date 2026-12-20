@@ -1,0 +1,8 @@
+{
+  "name": "menucontrol",
+  "private": true,
+  "description": "MenuControl PWA + FoodLog backend. No runtime dependencies; tests use the Node built-in runner.",
+  "scripts": {
+    "test": "node --test tests/js/"
+  }
+}
