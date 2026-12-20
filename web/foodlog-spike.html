@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodLog backend check</title>
+<style>
+  body { font: 16px -apple-system, system-ui, sans-serif; margin: 1rem; max-width: 40rem; }
+  label { display: block; margin-top: .8rem; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; padding: .5rem; font-size: 16px; }
+  button { margin: .8rem .4rem 0 0; padding: .6rem 1rem; font-size: 16px; }
+  pre { background: #f2f2f7; padding: .8rem; white-space: pre-wrap; word-break: break-all; }
+  @media (prefers-color-scheme: dark) { body { background: #1c1c1e; color: #eee; } pre { background: #2c2c2e; } }
+</style>
+</head>
+<body>
+<h1>FoodLog backend check</h1>
+<p>Developer page for phase 1. Confirms that this page can reach the Google Apps Script backend (CORS) and that the token works. URL and token are stored only on this device.</p>
+
+<label for="url">Web app URL (…/exec)</label>
+<input id="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+<label for="token">Token</label>
+<input id="token" type="password" autocomplete="off">
+<button id="save">Save</button>
+
+<div>
+  <button data-act="ping">1. Ping</button>
+  <button data-act="write">2. Write test entry</button>
+  <button data-act="list">3. List</button>
+  <button data-act="cleanup">4. Delete test entries</button>
+</div>
+<pre id="out">Origin: <span id="origin"></span></pre>
+
+<script src="foodlog-api.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  $("origin").textContent = location.origin;
+  const cfg = FoodLogConfig.load(localStorage);
+  if (cfg) { $("url").value = cfg.url; $("token").value = cfg.token; }
+  const log = (x) => { $("out").textContent += "\n" + (typeof x === "string" ? x : JSON.stringify(x, null, 2)); };
+
+  $("save").onclick = () => {
+    FoodLogConfig.save(localStorage, { url: $("url").value, token: $("token").value });
+    log("saved");
+  };
+
+  const pad = (n) => String(n).padStart(2, "0");
+  function localIso(d) {
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function utcOffset(d) {
+    const m = -d.getTimezoneOffset();
+    return `${m >= 0 ? "+" : "-"}${pad(Math.floor(Math.abs(m) / 60))}:${pad(Math.abs(m) % 60)}`;
+  }
+
+  document.querySelectorAll("button[data-act]").forEach((b) => {
+    b.onclick = async () => {
+      const api = new FoodLogApi({ url: $("url").value.trim(), token: $("token").value.trim() });
+      const t0 = performance.now();
+      try {
+        const act = b.dataset.act;
+        if (act === "ping") log(await api.ping());
+        if (act === "write") {
+          const now = new Date();
+          const entry = {
+            id: crypto.randomUUID(),
+            meal_time: localIso(now),
+            utc_offset: utcOffset(now),
+            updated_at: now.toISOString(),
+            description: "TEST spike, delete me",
+            app_version: "spike",
+          };
+          log({ wrote: entry.id, result: await api.upsert(entry) });
+        }
+        if (act === "list") {
+          const entries = await api.list();
+          log(`${entries.length} entries`);
+          log(entries.slice(0, 5));
+        }
+        if (act === "cleanup") {
+          const tests = (await api.list()).filter((e) => e.app_version === "spike");
+          for (const e of tests) await api.remove(e.id, new Date().toISOString());
+          log(`deleted ${tests.length} test entries`);
+        }
+        log(`ok in ${Math.round(performance.now() - t0)} ms`);
+      } catch (err) {
+        log(`ERROR (${err.network ? "network/CORS" : "server"}): ${err.message}`);
+      }
+    };
+  });
+</script>
+</body>
+</html>
