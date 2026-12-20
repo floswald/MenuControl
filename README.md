@@ -4,7 +4,7 @@ iOS/web companion app for estimating carbohydrate intake at school lunch,
 for a T1D patient who doesn't know in advance exactly what will be on her
 tray. See [specs.md](specs.md) for the full design doc.
 
-the user picks, at the table, which items from a pre-loaded menu catalog are
+The user picks, at the table, which items from a pre-loaded menu catalog are
 actually on her tray that day; the app sums carbs for just those items and
 keeps a log for cross-checking against
 [DiabetesControl](https://github.com/)'s `Bolus.csv` carb entries.
@@ -43,7 +43,7 @@ directly (`MenuControlCore/Sources/MenuControlCore/Resources/` and
 **Caveat:** the catalog is a *lookup table* of all dishes the caterer might
 serve this term, not tied to any single day's published schedule — the
 whole point is that the caterer doesn't always serve what's scheduled, so
-the user looks up whatever's actually in front of her by name. Carb values
+she looks up whatever's actually in front of her by name. Carb values
 are reference estimates (not lab-measured for these specific suppliers);
 treat as approximate.
 

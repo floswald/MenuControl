@@ -4,7 +4,7 @@
 **MenuControl**
 
 ## 2. Purpose
-iOS app to estimate total carbohydrate intake for a meal (primarily school lunch) when the exact dish composition isn't known in advance. the user (T1D patient) picks, at the table, which items from a pre-loaded menu are actually on her tray; the app sums carbs for just those items. Companion to [DiabetesControl](https://github.com/) (sibling repo `~/git/DiabetesControl`), which models insulin dosing from pump/CGM data — this app is the missing food-intake input for days without a Bolus.csv carb entry, or for cross-checking what was logged at bolus time against what was actually eaten.
+iOS app to estimate total carbohydrate intake for a meal (primarily school lunch) when the exact dish composition isn't known in advance. The user (T1D patient) picks, at the table, which items from a pre-loaded menu are actually on her tray; the app sums carbs for just those items. Companion to [DiabetesControl](https://github.com/) (sibling repo `~/git/DiabetesControl`), which models insulin dosing from pump/CGM data — this app is the missing food-intake input for days without a Bolus.csv carb entry, or for cross-checking what was logged at bolus time against what was actually eaten.
 
 ## 3. Use Cases
 

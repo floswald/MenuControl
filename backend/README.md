@@ -1,6 +1,6 @@
 # FoodLog backend (Google Sheet + Apps Script)
 
-Durable storage for the user's food log. The PWA posts entries to an Apps Script
+Durable storage for the food log. The PWA posts entries to an Apps Script
 web app, which writes them to a Google Sheet in your Drive. Design:
 `DiabetesControl/FOODLOG.md`.
 
